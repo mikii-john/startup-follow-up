@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TransForm - Startups & SME Registration, Follow-Up & Monitoring System</title>
+  <meta name="description" content="National digital platform for startup registration, officer follow-up intervention tracking, and transformation growth monitoring." />
+  
+  <!-- Modern Fonts & Styles -->
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/glass.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Navbar Container -->
+    <div id="navbar-container"></div>
+
+    <!-- Viewport Container -->
+    <main class="main-content" id="view-container">
+      <div style="text-align: center; padding: 4rem; color: var(--text-muted);">
+        Loading Startups & SME Monitoring System...
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: RECORD OFFICER FOLLOW-UP INTERVENTION -->
+  <div class="modal-overlay" id="followup-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 1.25rem;">📝 Log Officer Interaction & Follow-Up</h3>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Record site visit notes, advisory recommendations, and action items</div>
+        </div>
+        <button class="modal-close" id="close-followup-modal">&times;</button>
+      </div>
+
+      <form id="followup-form">
+        <input type="hidden" id="modal-sme-id" value="" />
+        
+        <div class="form-group">
+          <label class="form-label">Officer / Mentor Name *</label>
+          <input type="text" class="form-control" id="modal-officer-name" placeholder="e.g. Officer Sarah Jenkins" required />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Interaction Type *</label>
+            <select class="form-select" id="modal-interaction-type" required>
+              <option value="Site Visit">Site Visit</option>
+              <option value="Advisory Call">Advisory Call</option>
+              <option value="Milestone Review">Milestone Review</option>
+              <option value="Audit">Technical Audit</option>
+              <option value="Workshop">Capacity Building Workshop</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Action Item Status *</label>
+            <select class="form-select" id="modal-action-status" required>
+              <option value="In-Progress">In-Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Pending">Pending Review</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Interaction Notes & Findings *</label>
+          <textarea class="form-textarea" id="modal-notes" placeholder="Summarize key observations, support provided, and current bottlenecks..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Action Items (comma-separated)</label>
+          <input type="text" class="form-control" id="modal-action-items" placeholder="e.g. Complete ISO audit, Apply for grant, Install ERP system" />
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;" class="flex justify-end gap-3">
+          <button type="button" class="btn btn-secondary" id="cancel-followup-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Interaction Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DIAGNOSTIC & TRANSFORMATION SCORES EDITOR -->
+  <div class="modal-overlay" id="metrics-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 1.25rem;">📊 Update Diagnostic Transformation Scores</h3>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Recalculate overall Transformation Index across 5 core growth pillars</div>
+        </div>
+        <button class="modal-close" id="close-metrics-modal">&times;</button>
+      </div>
+
+      <form id="metrics-form">
+        <input type="hidden" id="metrics-sme-id" value="" />
+
+        <div class="flex flex-col gap-4">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label flex justify-between">
+              <span>Digitalization & Tech Adoption Score:</span>
+              <strong id="val-digital" style="color: var(--accent-secondary);">70%</strong>
+            </label>
+            <input type="range" class="form-control" id="range-digital" min="0" max="100" value="70" style="accent-color: var(--accent-primary);" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label flex justify-between">
+              <span>Operational Efficiency Score:</span>
+              <strong id="val-ops" style="color: var(--accent-secondary);">65%</strong>
+            </label>
+            <input type="range" class="form-control" id="range-ops" min="0" max="100" value="65" style="accent-color: var(--accent-primary);" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label flex justify-between">
+              <span>Market Expansion & Export Readiness:</span>
+              <strong id="val-market" style="color: var(--accent-secondary);">60%</strong>
+            </label>
+            <input type="range" class="form-control" id="range-market" min="0" max="100" value="60" style="accent-color: var(--accent-primary);" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label flex justify-between">
+              <span>Financial Health & Governance:</span>
+              <strong id="val-financial" style="color: var(--accent-secondary);">75%</strong>
+            </label>
+            <input type="range" class="form-control" id="range-financial" min="0" max="100" value="75" style="accent-color: var(--accent-primary);" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label flex justify-between">
+              <span>ESG & Sustainability Integration:</span>
+              <strong id="val-esg" style="color: var(--accent-secondary);">55%</strong>
+            </label>
+            <input type="range" class="form-control" id="range-esg" min="0" max="100" value="55" style="accent-color: var(--accent-primary);" />
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1.25rem; margin-top: 1.5rem;" class="flex justify-end gap-3">
+          <button type="button" class="btn btn-secondary" id="cancel-metrics-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Recalculate & Save Index</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADVANCE LIFECYCLE STAGE / STATUS -->
+  <div class="modal-overlay" id="status-modal">
+    <div class="modal-container" style="max-width: 500px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 1.25rem;">⚙️ Advance Stage / Update Status</h3>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Change enterprise lifecycle phase</div>
+        </div>
+        <button class="modal-close" id="close-status-modal">&times;</button>
+      </div>
+
+      <form id="status-form">
+        <input type="hidden" id="status-sme-id" value="" />
+
+        <div class="form-group">
+          <label class="form-label">Transformation Pipeline Status *</label>
+          <select class="form-select" id="select-status" required>
+            <option value="Submitted">Submitted</option>
+            <option value="Verified">Verified</option>
+            <option value="In-Transformation">In-Transformation</option>
+            <option value="Graduated">Graduated (Transformed Enterprise)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Development Stage *</label>
+          <select class="form-select" id="select-stage" required>
+            <option value="Ideation">Ideation</option>
+            <option value="Seed">Seed</option>
+            <option value="Growth">Growth</option>
+            <option value="Scale-up">Scale-up</option>
+          </select>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1.5rem;" class="flex justify-end gap-3">
+          <button type="button" class="btn btn-secondary" id="cancel-status-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Pipeline Phase</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Entry Point Script -->
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
