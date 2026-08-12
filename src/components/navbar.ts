@@ -1,10 +1,4 @@
-import { isSupabaseConfigured } from '../lib/supabase';
-
 export function renderNavbar(activeTab: string): string {
-  const dbStatusBadge = isSupabaseConfigured
-    ? `<span class="badge badge-success flex items-center gap-2"><span class="pulse-dot"></span> Supabase Connected</span>`
-    : `<span class="badge badge-warning flex items-center gap-2" title="Operating with in-memory & LocalStorage database. Configure .env with Supabase keys to connect live DB."><span class="pulse-dot"></span> Supabase (Local Mode)</span>`;
-
   return `
     <nav class="glass-navbar">
       <div class="max-w-7xl margin-auto flex items-center justify-between" style="max-width: 1440px; margin: 0 auto;">
@@ -30,10 +24,6 @@ export function renderNavbar(activeTab: string): string {
           <button class="glass-tab ${activeTab === 'register' ? 'active' : ''}" data-nav="register">
             ➕ Register Business
           </button>
-        </div>
-
-        <div class="flex items-center gap-3">
-          ${dbStatusBadge}
         </div>
       </div>
     </nav>
