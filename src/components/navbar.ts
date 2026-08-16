@@ -21,11 +21,15 @@ export function renderNavbar(activeTab: string): string {
           <button class="glass-tab ${activeTab === 'directory' ? 'active' : ''}" data-nav="directory">
             🏢 Startups & SMEs Directory
           </button>
+          <button class="glass-tab ${activeTab === 'growth' ? 'active' : ''}" data-nav="growth">
+            📈 Growth & Reminders
+          </button>
           <button class="glass-tab ${activeTab === 'register' ? 'active' : ''}" data-nav="register">
             ➕ Register Business
           </button>
         </div>
       </div>
     </nav>
+
   `;
 }

@@ -1,9 +1,10 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Database } from '../types/database';
-import { INITIAL_SMES, INITIAL_FOLLOWUPS, INITIAL_TRANSFORMATION_METRICS } from '../utils/sampleData';
+import { INITIAL_SMES, INITIAL_FOLLOWUPS, INITIAL_TRANSFORMATION_METRICS, INITIAL_GROWTH_CHECKPOINTS } from '../utils/sampleData';
 import { SMEProfile, SMERegistrationPayload } from '../types/sme';
 import { FollowUpEntry, NewFollowUpPayload } from '../types/followup';
 import { TransformationMetrics, DiagnosticAssessmentInput } from '../types/transformation';
+import { GrowthCheckpoint, GrowthCheckpointPayload } from '../types/growth';
 import { generateUIDCode, calculateTransformationIndex } from '../utils/formatters';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -27,6 +28,7 @@ export const supabase: SupabaseClient<Database> | null = isSupabaseConfigured
 const LOCAL_STORAGE_KEY_SMES = 'tafe_smes_v1';
 const LOCAL_STORAGE_KEY_LOGS = 'tafe_followups_v1';
 const LOCAL_STORAGE_KEY_METRICS = 'tafe_metrics_v1';
+const LOCAL_STORAGE_KEY_CHECKPOINTS = 'tafe_checkpoints_v1';
 
 function getLocalData<T>(key: string, defaultData: T): T {
   try {
@@ -92,6 +94,27 @@ export const LocalStore = {
       market_expansion_score: Math.min(100, initialScore - 5),
       financial_health_score: Math.min(100, initialScore + 2),
       esg_sustainability_score: Math.min(100, initialScore - 10)
+    });
+
+    // Create Baseline Growth Checkpoint automatically
+    let levelNum: 1 | 2 | 3 | 4 | 5 = 1;
+    if (payload.stage === 'Seed') levelNum = 2;
+    if (payload.stage === 'Growth') levelNum = 3;
+    if (payload.stage === 'Scale-up') levelNum = 4;
+
+    this.addGrowthCheckpoint({
+      sme_id: newId,
+      interval_mark: 'Baseline',
+      assessment_date: now,
+      level_number: levelNum,
+      stage: payload.stage,
+      revenue_annual: payload.revenue_annual,
+      employee_count: payload.employee_count,
+      customer_count: Math.floor(payload.employee_count * 2.5),
+      mrr_arr: Math.round(payload.revenue_annual / 12),
+      digital_maturity_score: initialScore,
+      progress_notes: `Baseline registration checkpoint recorded upon program onboarding.`,
+      challenges_faced: ['Market Access', 'Access to Finance']
     });
 
     return newSME;
@@ -178,5 +201,56 @@ export const LocalStore = {
     }
 
     return updatedMetric;
+  },
+
+  getGrowthCheckpoints(smeId?: string): GrowthCheckpoint[] {
+    const all = getLocalData<GrowthCheckpoint[]>(LOCAL_STORAGE_KEY_CHECKPOINTS, INITIAL_GROWTH_CHECKPOINTS);
+    if (smeId) {
+      return all
+        .filter(item => item.sme_id === smeId)
+        .sort((a, b) => new Date(a.assessment_date).getTime() - new Date(b.assessment_date).getTime());
+    }
+    return all.sort((a, b) => new Date(a.assessment_date).getTime() - new Date(b.assessment_date).getTime());
+  },
+
+  addGrowthCheckpoint(payload: GrowthCheckpointPayload): GrowthCheckpoint {
+    const checkpoints = getLocalData<GrowthCheckpoint[]>(LOCAL_STORAGE_KEY_CHECKPOINTS, INITIAL_GROWTH_CHECKPOINTS);
+    const now = payload.assessment_date || new Date().toISOString();
+
+    const newCheckpoint: GrowthCheckpoint = {
+      id: `chk-${Date.now()}`,
+      sme_id: payload.sme_id,
+      interval_mark: payload.interval_mark,
+      assessment_date: now,
+      level_number: payload.level_number,
+      stage: payload.stage,
+      revenue_annual: payload.revenue_annual,
+      employee_count: payload.employee_count,
+      customer_count: payload.customer_count,
+      mrr_arr: payload.mrr_arr || Math.round(payload.revenue_annual / 12),
+      digital_maturity_score: payload.digital_maturity_score || 50,
+      progress_notes: payload.progress_notes,
+      challenges_faced: payload.challenges_faced,
+      created_at: now
+    };
+
+    checkpoints.push(newCheckpoint);
+    setLocalData(LOCAL_STORAGE_KEY_CHECKPOINTS, checkpoints);
+
+    // Sync latest metrics back to main SME profile
+    const smes = this.getSMEs();
+    const smeIdx = smes.findIndex(s => s.id === payload.sme_id);
+    if (smeIdx !== -1) {
+      smes[smeIdx].revenue_annual = payload.revenue_annual;
+      smes[smeIdx].employee_count = payload.employee_count;
+      if (payload.stage !== 'Mature') {
+        smes[smeIdx].stage = payload.stage;
+      }
+      smes[smeIdx].updated_at = now;
+      setLocalData(LOCAL_STORAGE_KEY_SMES, smes);
+    }
+
+    return newCheckpoint;
   }
 };
+

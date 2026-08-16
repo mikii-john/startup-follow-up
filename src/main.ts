@@ -3,22 +3,31 @@ import { renderOverviewView, initOverviewCharts } from './views/overviewView';
 import { renderDirectoryView } from './views/directoryView';
 import { renderProfileDetailView } from './views/profileDetailView';
 import { renderRegisterView } from './views/registerView';
+import { renderGrowthComparisonView } from './views/growthComparisonView';
+import { renderGrowthRemindersBanner } from './components/growthReminders';
 import { initializeTransformationRadarChart } from './components/transformationRadar';
+import { initializeGrowthTrajectoryChart, initializeComparisonChart } from './components/growthChart';
 
 import { fetchAllSMEs, registerNewSME, updateSMEStatusAndStage } from './services/smeService';
 import { fetchFollowUpLogs, addFollowUpLog, fetchTransformationMetrics, saveTransformationMetrics } from './services/followupService';
+import { fetchGrowthCheckpoints, recordGrowthCheckpoint, calculateGrowthReminders, buildGrowthComparisonData } from './services/growthService';
+
+
 import { SMEProfile, SMEFilterCriteria, SMERegistrationPayload } from './types/sme';
 import { FollowUpEntry } from './types/followup';
 import { TransformationMetrics } from './types/transformation';
+import { GrowthCheckpoint, GrowthCheckpointPayload, CheckpointInterval, GrowthLevel } from './types/growth';
 
 // App Global State
-type NavTab = 'overview' | 'directory' | 'profile' | 'register';
+type NavTab = 'overview' | 'directory' | 'profile' | 'register' | 'growth';
 
 let currentNav: NavTab = 'overview';
 let selectedSMEId: string | null = null;
+let selectedCompareSMEIds: string[] = [];
 
 let smesList: SMEProfile[] = [];
 let followupsList: FollowUpEntry[] = [];
+let checkpointsList: GrowthCheckpoint[] = [];
 let activeProfileMetrics: TransformationMetrics | null = null;
 
 let filterCriteria: SMEFilterCriteria = {
@@ -40,16 +49,25 @@ const viewContainer = document.getElementById('view-container') as HTMLDivElemen
 const followupModal = document.getElementById('followup-modal') as HTMLDivElement;
 const metricsModal = document.getElementById('metrics-modal') as HTMLDivElement;
 const statusModal = document.getElementById('status-modal') as HTMLDivElement;
+const growthModal = document.getElementById('growth-modal') as HTMLDivElement;
 
 // Initialize Application
 async function initApp() {
   await refreshData();
+  // Default comparative SMEs selection
+  if (smesList.length >= 2) {
+    selectedCompareSMEIds = [smesList[0].id, smesList[1].id];
+    if (smesList.length >= 3) {
+      selectedCompareSMEIds.push(smesList[3] ? smesList[3].id : smesList[2].id);
+    }
+  }
   renderApp();
 }
 
 async function refreshData() {
   smesList = await fetchAllSMEs();
   followupsList = await fetchFollowUpLogs();
+  checkpointsList = await fetchGrowthCheckpoints();
 }
 
 // Render Master View & Router
@@ -57,19 +75,43 @@ async function renderApp() {
   navbarContainer.innerHTML = renderNavbar(currentNav);
   bindNavbarEvents();
 
+  const reminders = calculateGrowthReminders(smesList, checkpointsList);
+  const remindersBannerHtml = renderGrowthRemindersBanner(reminders);
+
   if (currentNav === 'overview') {
-    viewContainer.innerHTML = renderOverviewView(smesList, followupsList);
+    const overviewContentHtml = renderOverviewView(smesList, followupsList);
+    viewContainer.innerHTML = `
+      <div class="flex flex-col gap-6">
+        ${remindersBannerHtml}
+        ${overviewContentHtml}
+      </div>
+    `;
     initOverviewCharts(smesList);
     bindOverviewEvents();
+    bindReminderEvents();
   } else if (currentNav === 'directory') {
-    viewContainer.innerHTML = renderDirectoryView(smesList, filterCriteria);
+    const directoryContentHtml = renderDirectoryView(smesList, filterCriteria);
+    viewContainer.innerHTML = `
+      <div class="flex flex-col gap-6">
+        ${remindersBannerHtml}
+        ${directoryContentHtml}
+      </div>
+    `;
     bindDirectoryEvents();
+    bindReminderEvents();
+  } else if (currentNav === 'growth') {
+    viewContainer.innerHTML = renderGrowthComparisonView(smesList, checkpointsList, selectedCompareSMEIds);
+    bindGrowthComparisonEvents();
   } else if (currentNav === 'profile' && selectedSMEId) {
     const sme = smesList.find(s => s.id === selectedSMEId);
     if (sme) {
       const smeLogs = followupsList.filter(l => l.sme_id === selectedSMEId);
+      const smeCheckpoints = checkpointsList.filter(c => c.sme_id === selectedSMEId);
       activeProfileMetrics = await fetchTransformationMetrics(selectedSMEId);
-      viewContainer.innerHTML = renderProfileDetailView(sme, smeLogs, activeProfileMetrics);
+      
+      viewContainer.innerHTML = renderProfileDetailView(sme, smeLogs, activeProfileMetrics, smeCheckpoints);
+      
+      initializeGrowthTrajectoryChart('profileGrowthChartCanvas', smeCheckpoints);
       initializeTransformationRadarChart('profileRadarCanvas', activeProfileMetrics);
       bindProfileEvents(sme);
     } else {
@@ -93,6 +135,20 @@ function bindNavbarEvents() {
       if (target) {
         currentNav = target;
         renderApp();
+      }
+    });
+  });
+}
+
+function bindReminderEvents() {
+  document.querySelectorAll('[data-action="assess-sme"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const targetBtn = e.currentTarget as HTMLElement;
+      const smeId = targetBtn.getAttribute('data-sme-id');
+      const targetInterval = targetBtn.getAttribute('data-target-interval') as CheckpointInterval;
+
+      if (smeId) {
+        openGrowthCheckpointModal(smeId, targetInterval);
       }
     });
   });
@@ -183,11 +239,42 @@ function bindDirectoryEvents() {
   });
 }
 
+function bindGrowthComparisonEvents() {
+  const compareSelect = document.getElementById('compare-sme-select') as HTMLSelectElement;
+  if (compareSelect) {
+    compareSelect.addEventListener('change', () => {
+      const selectedOptions = Array.from(compareSelect.selectedOptions).map(opt => opt.value);
+      if (selectedOptions.length > 0) {
+        selectedCompareSMEIds = selectedOptions;
+      }
+      renderApp();
+    });
+  }
+
+  const metricToggle = document.getElementById('compare-metric-toggle') as HTMLSelectElement;
+  if (metricToggle) {
+    metricToggle.addEventListener('change', (e) => {
+      const metric = (e.target as HTMLSelectElement).value as 'revenue' | 'employees' | 'level';
+      const items = buildGrowthComparisonData(selectedCompareSMEIds, smesList, checkpointsList);
+      initializeComparisonChart('comparisonChartCanvas', items, metric);
+    });
+  }
+
+  // Initialize Comparison Chart with default revenue metric
+  const items = buildGrowthComparisonData(selectedCompareSMEIds, smesList, checkpointsList);
+  initializeComparisonChart('comparisonChartCanvas', items, 'revenue');
+}
+
 function bindProfileEvents(sme: SMEProfile) {
   document.getElementById('back-to-directory-btn')?.addEventListener('click', () => {
     currentNav = 'directory';
     renderApp();
   });
+
+  // Growth Checkpoint Modal triggers
+  const openGrowthModal = () => openGrowthCheckpointModal(sme.id);
+  document.getElementById('open-growth-modal-btn')?.addEventListener('click', openGrowthModal);
+  document.getElementById('inline-growth-modal-btn')?.addEventListener('click', openGrowthModal);
 
   // Open Log Modal
   const openLogModal = () => {
@@ -225,6 +312,32 @@ function bindProfileEvents(sme: SMEProfile) {
 
     metricsModal.classList.add('active');
   });
+}
+
+function openGrowthCheckpointModal(smeId: string, defaultInterval: CheckpointInterval = '6-Month') {
+  const sme = smesList.find(s => s.id === smeId);
+  (document.getElementById('growth-sme-id') as HTMLInputElement).value = smeId;
+  (document.getElementById('growth-interval-mark') as HTMLSelectElement).value = defaultInterval;
+  (document.getElementById('growth-assessment-date') as HTMLInputElement).value = new Date().toISOString().split('T')[0];
+
+  if (sme) {
+    let levelVal = '2';
+    if (sme.stage === 'Ideation') levelVal = '1';
+    if (sme.stage === 'Seed') levelVal = '2';
+    if (sme.stage === 'Growth') levelVal = '3';
+    if (sme.stage === 'Scale-up') levelVal = '4';
+    if (sme.status === 'Graduated') levelVal = '5';
+
+    (document.getElementById('growth-level-number') as HTMLSelectElement).value = levelVal;
+    (document.getElementById('growth-stage') as HTMLSelectElement).value = sme.stage === 'Scale-up' ? 'Scale-up' : sme.stage;
+    (document.getElementById('growth-revenue') as HTMLInputElement).value = sme.revenue_annual ? sme.revenue_annual.toString() : '250000';
+    (document.getElementById('growth-employees') as HTMLInputElement).value = sme.employee_count ? sme.employee_count.toString() : '10';
+    (document.getElementById('growth-customers') as HTMLInputElement).value = Math.floor(sme.employee_count * 3.5).toString();
+    (document.getElementById('growth-notes') as HTMLTextAreaElement).value = '';
+    (document.getElementById('growth-challenges') as HTMLInputElement).value = '';
+  }
+
+  growthModal.classList.add('active');
 }
 
 function setSlider(rangeId: string, valId: string, value: number) {
@@ -292,6 +405,9 @@ document.getElementById('cancel-metrics-btn')?.addEventListener('click', () => m
 document.getElementById('close-status-modal')?.addEventListener('click', () => statusModal.classList.remove('active'));
 document.getElementById('cancel-status-btn')?.addEventListener('click', () => statusModal.classList.remove('active'));
 
+document.getElementById('close-growth-modal')?.addEventListener('click', () => growthModal.classList.remove('active'));
+document.getElementById('cancel-growth-btn')?.addEventListener('click', () => growthModal.classList.remove('active'));
+
 // Followup Form Submit
 document.getElementById('followup-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -356,6 +472,43 @@ document.getElementById('status-form')?.addEventListener('submit', async (e) => 
 
   await updateSMEStatusAndStage(smeId, status, stage);
   statusModal.classList.remove('active');
+  await refreshData();
+  renderApp();
+});
+
+// Growth Checkpoint Form Submit
+document.getElementById('growth-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const smeId = (document.getElementById('growth-sme-id') as HTMLInputElement).value;
+  const interval_mark = (document.getElementById('growth-interval-mark') as HTMLSelectElement).value as CheckpointInterval;
+  const assessmentDateRaw = (document.getElementById('growth-assessment-date') as HTMLInputElement).value;
+  const level_number = Number((document.getElementById('growth-level-number') as HTMLSelectElement).value) as GrowthLevel;
+  const stage = (document.getElementById('growth-stage') as HTMLSelectElement).value as any;
+  const revenue_annual = Number((document.getElementById('growth-revenue') as HTMLInputElement).value);
+  const employee_count = Number((document.getElementById('growth-employees') as HTMLInputElement).value);
+  const customer_count = Number((document.getElementById('growth-customers') as HTMLInputElement).value);
+  const progress_notes = (document.getElementById('growth-notes') as HTMLTextAreaElement).value;
+  const challengesRaw = (document.getElementById('growth-challenges') as HTMLInputElement).value;
+
+  const challenges_faced = challengesRaw ? challengesRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const assessment_date = assessmentDateRaw ? new Date(assessmentDateRaw).toISOString() : new Date().toISOString();
+
+  const payload: GrowthCheckpointPayload = {
+    sme_id: smeId,
+    interval_mark,
+    assessment_date,
+    level_number,
+    stage,
+    revenue_annual,
+    employee_count,
+    customer_count,
+    progress_notes,
+    challenges_faced
+  };
+
+  await recordGrowthCheckpoint(payload);
+
+  growthModal.classList.remove('active');
   await refreshData();
   renderApp();
 });

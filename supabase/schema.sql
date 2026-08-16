@@ -49,15 +49,35 @@ CREATE TABLE IF NOT EXISTS public.transformation_metrics (
     assessment_date TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
 
+-- 4. GROWTH LEVEL CHECKPOINTS TABLE
+CREATE TABLE IF NOT EXISTS public.growth_checkpoints (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    sme_id UUID NOT NULL REFERENCES public.smes(id) ON DELETE CASCADE,
+    interval_mark TEXT NOT NULL CHECK (interval_mark IN ('Baseline', '6-Month', '1-Year', '2-Year', '3-Year', 'Custom')),
+    assessment_date TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
+    level_number INT NOT NULL CHECK (level_number >= 1 AND level_number <= 5),
+    stage TEXT NOT NULL CHECK (stage IN ('Ideation', 'Seed', 'Growth', 'Scale-up', 'Mature')),
+    revenue_annual NUMERIC DEFAULT 0,
+    employee_count INT DEFAULT 1,
+    customer_count INT DEFAULT 0,
+    mrr_arr NUMERIC DEFAULT 0,
+    digital_maturity_score NUMERIC DEFAULT 0 CHECK (digital_maturity_score >= 0 AND digital_maturity_score <= 100),
+    progress_notes TEXT NOT NULL,
+    challenges_faced TEXT[] DEFAULT '{}',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
+);
+
 -- Enable Row Level Security (RLS)
 ALTER TABLE public.smes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.followup_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.transformation_metrics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.growth_checkpoints ENABLE ROW LEVEL SECURITY;
 
 -- Public & Authenticated Read Policies
 CREATE POLICY "Allow public read access to smes" ON public.smes FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to followup_logs" ON public.followup_logs FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to transformation_metrics" ON public.transformation_metrics FOR SELECT USING (true);
+CREATE POLICY "Allow public read access to growth_checkpoints" ON public.growth_checkpoints FOR SELECT USING (true);
 
 -- Insert & Update Policies for Authenticated / Anon demo clients
 CREATE POLICY "Allow public insert to smes" ON public.smes FOR INSERT WITH CHECK (true);
@@ -68,3 +88,7 @@ CREATE POLICY "Allow public update to followup_logs" ON public.followup_logs FOR
 
 CREATE POLICY "Allow public insert to transformation_metrics" ON public.transformation_metrics FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow public update to transformation_metrics" ON public.transformation_metrics FOR UPDATE USING (true);
+
+CREATE POLICY "Allow public insert to growth_checkpoints" ON public.growth_checkpoints FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update to growth_checkpoints" ON public.growth_checkpoints FOR UPDATE USING (true);
+

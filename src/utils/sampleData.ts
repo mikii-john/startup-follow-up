@@ -1,6 +1,8 @@
 import { SMEProfile } from '../types/sme';
 import { FollowUpEntry } from '../types/followup';
 import { TransformationMetrics } from '../types/transformation';
+import { GrowthCheckpoint } from '../types/growth';
+
 
 export const INITIAL_SMES: SMEProfile[] = [
   {
@@ -240,3 +242,174 @@ export const INITIAL_TRANSFORMATION_METRICS: TransformationMetrics[] = [
     assessment_date: '2026-08-09T15:30:00Z'
   }
 ];
+
+export const INITIAL_GROWTH_CHECKPOINTS: GrowthCheckpoint[] = [
+  // Nexus PayTech Solutions (sme-001) - Baseline, 6M
+  {
+    id: 'chk-001-base',
+    sme_id: 'sme-001',
+    interval_mark: 'Baseline',
+    assessment_date: '2026-01-15T09:30:00Z',
+    level_number: 1,
+    stage: 'Ideation',
+    revenue_annual: 120000,
+    employee_count: 5,
+    customer_count: 12,
+    mrr_arr: 10000,
+    digital_maturity_score: 65,
+    progress_notes: 'Initial registration baseline assessment. MVP platform completed with 12 pilot beta merchants.',
+    challenges_faced: ['Seed Capital Acquisition', 'Payment Gateway Regulatory Clearance', 'Senior Tech Hiring'],
+    created_at: '2026-01-15T09:30:00Z'
+  },
+  {
+    id: 'chk-001-6m',
+    sme_id: 'sme-001',
+    interval_mark: '6-Month',
+    assessment_date: '2026-07-15T10:00:00Z',
+    level_number: 2,
+    stage: 'Seed',
+    revenue_annual: 450000,
+    employee_count: 14,
+    customer_count: 85,
+    mrr_arr: 37500,
+    digital_maturity_score: 88,
+    progress_notes: '6-Month milestone evaluation. Secured \$500k seed funding, expanded engineering team to 14, onboarded 85 active enterprise clients.',
+    challenges_faced: ['PCI-DSS Compliance Certification', 'Customer Support Scaling'],
+    created_at: '2026-07-15T10:00:00Z'
+  },
+
+  // GreenYield Agritech Labs (sme-002) - Baseline, 6M
+  {
+    id: 'chk-002-base',
+    sme_id: 'sme-002',
+    interval_mark: 'Baseline',
+    assessment_date: '2025-11-20T11:15:00Z',
+    level_number: 2,
+    stage: 'Seed',
+    revenue_annual: 850000,
+    employee_count: 18,
+    customer_count: 40,
+    mrr_arr: 70000,
+    digital_maturity_score: 58,
+    progress_notes: 'Baseline check. IoT soil monitoring pilots launched across 40 commercial farms.',
+    challenges_faced: ['Hardware Supply Chain Delays', 'Rural Connectivity Limitations'],
+    created_at: '2025-11-20T11:15:00Z'
+  },
+  {
+    id: 'chk-002-6m',
+    sme_id: 'sme-002',
+    interval_mark: '6-Month',
+    assessment_date: '2026-05-20T14:30:00Z',
+    level_number: 3,
+    stage: 'Growth',
+    revenue_annual: 1850000,
+    employee_count: 42,
+    customer_count: 160,
+    mrr_arr: 154000,
+    digital_maturity_score: 74,
+    progress_notes: '6-Month assessment. Scaled sensor network to 160 farms, revenue doubled, opened regional distribution hub.',
+    challenges_faced: ['Working Capital Financing', 'Field Technician Recruitment'],
+    created_at: '2026-05-20T14:30:00Z'
+  },
+
+  // Solaris CleanEnergy Systems (sme-004) - Baseline, 6M, 1Y, 2Y (Graduated)
+  {
+    id: 'chk-004-base',
+    sme_id: 'sme-004',
+    interval_mark: 'Baseline',
+    assessment_date: '2024-09-01T10:00:00Z',
+    level_number: 2,
+    stage: 'Seed',
+    revenue_annual: 1200000,
+    employee_count: 25,
+    customer_count: 30,
+    mrr_arr: 100000,
+    digital_maturity_score: 70,
+    progress_notes: 'Baseline registration assessment at launch of commercial solar microgrid solutions.',
+    challenges_faced: ['Import Tariff Barriers', 'Long Sales Cycle'],
+    created_at: '2024-09-01T10:00:00Z'
+  },
+  {
+    id: 'chk-004-6m',
+    sme_id: 'sme-004',
+    interval_mark: '6-Month',
+    assessment_date: '2025-03-01T11:00:00Z',
+    level_number: 3,
+    stage: 'Growth',
+    revenue_annual: 2800000,
+    employee_count: 50,
+    customer_count: 95,
+    mrr_arr: 230000,
+    digital_maturity_score: 82,
+    progress_notes: '6-Month review. Expansion into industrial zones, commercial contract pipeline grew by 150%.',
+    challenges_faced: ['Battery Storage Sourcing', 'Grid Interconnection Protocols'],
+    created_at: '2025-03-01T11:00:00Z'
+  },
+  {
+    id: 'chk-004-1y',
+    sme_id: 'sme-004',
+    interval_mark: '1-Year',
+    assessment_date: '2025-09-01T09:30:00Z',
+    level_number: 4,
+    stage: 'Scale-up',
+    revenue_annual: 4500000,
+    employee_count: 85,
+    customer_count: 220,
+    mrr_arr: 375000,
+    digital_maturity_score: 90,
+    progress_notes: '1-Year evaluation. Series A investment completed, international export contract signed.',
+    challenges_faced: ['Cross-border Regulatory Standards'],
+    created_at: '2025-09-01T09:30:00Z'
+  },
+  {
+    id: 'chk-004-2y',
+    sme_id: 'sme-004',
+    interval_mark: '2-Year',
+    assessment_date: '2026-06-18T11:30:00Z',
+    level_number: 5,
+    stage: 'Mature',
+    revenue_annual: 6400000,
+    employee_count: 110,
+    customer_count: 450,
+    mrr_arr: 533000,
+    digital_maturity_score: 95,
+    progress_notes: '2-Year assessment. Program graduation target achieved! Full ESG compliance and market leadership.',
+    challenges_faced: ['Global Market Volatility'],
+    created_at: '2026-06-18T11:30:00Z'
+  },
+
+  // EduSpark Interactive Learning (sme-007) - Baseline
+  {
+    id: 'chk-007-base',
+    sme_id: 'sme-007',
+    interval_mark: 'Baseline',
+    assessment_date: '2025-12-01T10:00:00Z',
+    level_number: 2,
+    stage: 'Seed',
+    revenue_annual: 500000,
+    employee_count: 10,
+    customer_count: 25,
+    mrr_arr: 41000,
+    digital_maturity_score: 85,
+    progress_notes: 'Baseline check at intake into incubator program.',
+    challenges_faced: ['School District Sales Cycles', 'Content Licensing'],
+    created_at: '2025-12-01T10:00:00Z'
+  },
+  {
+    id: 'chk-007-6m',
+    sme_id: 'sme-007',
+    interval_mark: '6-Month',
+    assessment_date: '2026-06-01T14:00:00Z',
+    level_number: 3,
+    stage: 'Growth',
+    revenue_annual: 1100000,
+    employee_count: 22,
+    customer_count: 110,
+    mrr_arr: 91000,
+    digital_maturity_score: 91,
+    progress_notes: '6-Month review. Onboarded 110 schools, introduced AI-assisted lesson planning module.',
+    challenges_faced: ['Server Infrastructure Cost Scaling'],
+    created_at: '2026-06-01T14:00:00Z'
+  }
+];
+

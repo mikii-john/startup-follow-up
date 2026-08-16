@@ -190,7 +190,100 @@
     </div>
   </div>
 
+  <!-- MODAL 4: RECORD GROWTH LEVEL CHECKPOINT -->
+  <div class="modal-overlay" id="growth-modal">
+    <div class="modal-container" style="max-width: 650px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 1.25rem;">📈 Record Growth Checkpoint Assessment</h3>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Track progress interval milestone, level progression, metrics & challenges</div>
+        </div>
+        <button class="modal-close" id="close-growth-modal">&times;</button>
+      </div>
+
+      <form id="growth-form">
+        <input type="hidden" id="growth-sme-id" value="" />
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Checkpoint Interval *</label>
+            <select class="form-select" id="growth-interval-mark" required>
+              <option value="Baseline">Baseline (0M Intake)</option>
+              <option value="6-Month">6-Month Mark</option>
+              <option value="1-Year">1-Year Mark</option>
+              <option value="2-Year">2-Year Mark</option>
+              <option value="3-Year">3-Year Mark</option>
+              <option value="Custom">Custom Assessment</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Assessment Date *</label>
+            <input type="date" class="form-control" id="growth-assessment-date" required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Current Growth Level *</label>
+            <select class="form-select" id="growth-level-number" required>
+              <option value="1">Level 1: Ideation & MVP</option>
+              <option value="2">Level 2: Seed & Pilot</option>
+              <option value="3">Level 3: Early Growth</option>
+              <option value="4">Level 4: Scale-up</option>
+              <option value="5">Level 5: Mature Enterprise</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Development Stage *</label>
+            <select class="form-select" id="growth-stage" required>
+              <option value="Ideation">Ideation</option>
+              <option value="Seed">Seed</option>
+              <option value="Growth">Growth</option>
+              <option value="Scale-up">Scale-up</option>
+              <option value="Mature">Mature / Graduated</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div class="form-group">
+            <label class="form-label">Annual Revenue ($) *</label>
+            <input type="number" class="form-control" id="growth-revenue" min="0" placeholder="e.g. 500000" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Employee Headcount *</label>
+            <input type="number" class="form-control" id="growth-employees" min="1" placeholder="e.g. 15" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Client / Customer Count *</label>
+            <input type="number" class="form-control" id="growth-customers" min="0" placeholder="e.g. 120" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Progress & Evaluation Notes *</label>
+          <textarea class="form-textarea" id="growth-notes" placeholder="Summarize revenue growth, product-market validation, expansion milestones..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Key Challenges Faced (comma-separated)</label>
+          <input type="text" class="form-control" id="growth-challenges" placeholder="e.g. Seed Capital, Working Capital, Regulatory Approvals, Senior Tech Hiring" />
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1.5rem;" class="flex justify-end gap-3">
+          <button type="button" class="btn btn-secondary" id="cancel-growth-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Checkpoint Assessment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- App Entry Point Script -->
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
+
