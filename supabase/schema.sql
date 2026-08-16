@@ -74,21 +74,41 @@ ALTER TABLE public.transformation_metrics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.growth_checkpoints ENABLE ROW LEVEL SECURITY;
 
 -- Public & Authenticated Read Policies
+DROP POLICY IF EXISTS "Allow public read access to smes" ON public.smes;
 CREATE POLICY "Allow public read access to smes" ON public.smes FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Allow public read access to followup_logs" ON public.followup_logs;
 CREATE POLICY "Allow public read access to followup_logs" ON public.followup_logs FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Allow public read access to transformation_metrics" ON public.transformation_metrics;
 CREATE POLICY "Allow public read access to transformation_metrics" ON public.transformation_metrics FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Allow public read access to growth_checkpoints" ON public.growth_checkpoints;
 CREATE POLICY "Allow public read access to growth_checkpoints" ON public.growth_checkpoints FOR SELECT USING (true);
 
 -- Insert & Update Policies for Authenticated / Anon demo clients
+DROP POLICY IF EXISTS "Allow public insert to smes" ON public.smes;
 CREATE POLICY "Allow public insert to smes" ON public.smes FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow public update to smes" ON public.smes;
 CREATE POLICY "Allow public update to smes" ON public.smes FOR UPDATE USING (true);
 
+DROP POLICY IF EXISTS "Allow public insert to followup_logs" ON public.followup_logs;
 CREATE POLICY "Allow public insert to followup_logs" ON public.followup_logs FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow public update to followup_logs" ON public.followup_logs;
 CREATE POLICY "Allow public update to followup_logs" ON public.followup_logs FOR UPDATE USING (true);
 
+DROP POLICY IF EXISTS "Allow public insert to transformation_metrics" ON public.transformation_metrics;
 CREATE POLICY "Allow public insert to transformation_metrics" ON public.transformation_metrics FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow public update to transformation_metrics" ON public.transformation_metrics;
 CREATE POLICY "Allow public update to transformation_metrics" ON public.transformation_metrics FOR UPDATE USING (true);
 
+DROP POLICY IF EXISTS "Allow public insert to growth_checkpoints" ON public.growth_checkpoints;
 CREATE POLICY "Allow public insert to growth_checkpoints" ON public.growth_checkpoints FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow public update to growth_checkpoints" ON public.growth_checkpoints;
 CREATE POLICY "Allow public update to growth_checkpoints" ON public.growth_checkpoints FOR UPDATE USING (true);
+
 
